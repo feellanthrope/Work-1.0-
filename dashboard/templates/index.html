@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Invictus SMM Dashboard</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f0f0f; color: #e0e0e0; }
+
+    .header {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      padding: 20px 32px;
+      border-bottom: 1px solid #1e3a5f;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .logo { display: flex; align-items: center; gap: 12px; }
+    .logo-icon { width: 40px; height: 40px; background: #e94560; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 900; color: white; }
+    .logo-text h1 { font-size: 18px; font-weight: 700; color: #fff; }
+    .logo-text span { font-size: 12px; color: #7f8ea3; }
+
+    .stats-bar { display: flex; gap: 16px; }
+    .stat { text-align: center; padding: 8px 16px; background: rgba(255,255,255,0.05); border-radius: 8px; }
+    .stat-num { font-size: 22px; font-weight: 700; color: #e94560; }
+    .stat-label { font-size: 11px; color: #7f8ea3; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    .toolbar {
+      padding: 16px 32px;
+      display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+      background: #141414; border-bottom: 1px solid #222;
+    }
+    .filter-btn {
+      padding: 7px 16px; border-radius: 20px; border: 1px solid #333;
+      background: transparent; color: #aaa; cursor: pointer; font-size: 13px;
+      text-decoration: none; transition: all 0.2s;
+    }
+    .filter-btn:hover, .filter-btn.active { background: #e94560; color: #fff; border-color: #e94560; }
+    .badge { display: inline-block; min-width: 18px; height: 18px; padding: 0 5px;
+      border-radius: 9px; background: rgba(255,255,255,0.15); font-size: 11px;
+      text-align: center; line-height: 18px; margin-left: 4px; }
+
+    .posts-grid {
+      padding: 24px 32px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 20px;
+    }
+
+    .post-card {
+      background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 12px;
+      overflow: hidden; transition: border-color 0.2s, transform 0.1s;
+    }
+    .post-card:hover { border-color: #444; transform: translateY(-2px); }
+
+    .card-header {
+      padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid #222;
+    }
+    .card-meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .tag {
+      padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.3px;
+    }
+    .tag-product { background: #1e3a5f; color: #60a5fa; }
+    .tag-lang { background: #1a3a2a; color: #34d399; }
+    .tag-platform { background: #2d1f3d; color: #a78bfa; }
+    .tag-source { background: #2d2510; color: #fbbf24; }
+
+    .status-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      display: inline-block; margin-right: 6px;
+    }
+    .status-label { font-size: 12px; font-weight: 600; }
+
+    .card-body { padding: 16px; }
+    .trend-label { font-size: 11px; color: #666; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .trend-title { font-size: 13px; color: #e94560; font-weight: 600; margin-bottom: 12px; }
+
+    .post-text {
+      font-size: 14px; line-height: 1.6; color: #ccc;
+      max-height: 120px; overflow: hidden;
+      display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical;
+    }
+    .hashtags { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+    .hashtag { font-size: 12px; color: #60a5fa; }
+
+    .card-footer {
+      padding: 12px 16px; border-top: 1px solid #222;
+      display: flex; gap: 8px;
+    }
+    .btn {
+      flex: 1; padding: 9px 0; border: none; border-radius: 8px;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      text-align: center; text-decoration: none; transition: opacity 0.2s;
+    }
+    .btn:hover { opacity: 0.85; }
+    .btn-view { background: #2a2a2a; color: #e0e0e0; display: flex; align-items: center; justify-content: center; }
+    .btn-approve { background: #10b981; color: #fff; }
+    .btn-reject { background: #ef4444; color: #fff; }
+
+    .empty-state { text-align: center; padding: 80px 32px; color: #444; }
+    .empty-state h3 { font-size: 24px; margin-bottom: 8px; }
+
+    .created-at { font-size: 11px; color: #555; margin-top: 10px; }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">I</div>
+    <div class="logo-text">
+      <h1>Invictus SMM AI</h1>
+      <span>Панель модерации контента</span>
+    </div>
+  </div>
+  <div class="stats-bar" id="statsBar">
+    <div class="stat"><div class="stat-num" id="st-pending">—</div><div class="stat-label">На проверке</div></div>
+    <div class="stat"><div class="stat-num" id="st-approved">—</div><div class="stat-label">Одобрено</div></div>
+    <div class="stat"><div class="stat-num" id="st-published">—</div><div class="stat-label">Опубликовано</div></div>
+    <div class="stat"><div class="stat-num" id="st-queue">—</div><div class="stat-label">В очереди</div></div>
+  </div>
+</div>
+
+<div class="toolbar">
+  <a href="/?filter_status=pending_review" class="filter-btn {% if filter_status == 'pending_review' %}active{% endif %}">
+    На проверке <span class="badge">{{ counts.get('pending_review', 0) }}</span>
+  </a>
+  <a href="/?filter_status=approved" class="filter-btn {% if filter_status == 'approved' %}active{% endif %}">
+    Одобрено <span class="badge">{{ counts.get('approved', 0) }}</span>
+  </a>
+  <a href="/?filter_status=rejected" class="filter-btn {% if filter_status == 'rejected' %}active{% endif %}">
+    Отклонено <span class="badge">{{ counts.get('rejected', 0) }}</span>
+  </a>
+  <a href="/?filter_status=published" class="filter-btn {% if filter_status == 'published' %}active{% endif %}">
+    Опубликовано <span class="badge">{{ counts.get('published', 0) }}</span>
+  </a>
+  <a href="/?filter_status=all" class="filter-btn {% if filter_status == 'all' %}active{% endif %}">Все</a>
+</div>
+
+<div class="posts-grid">
+  {% if posts %}
+    {% for post in posts %}
+    <div class="post-card">
+      <div class="card-header">
+        <div class="card-meta">
+          <span class="tag tag-product">{{ post.product.replace('_', ' ') }}</span>
+          <span class="tag tag-lang">{{ '🇷🇺 RU' if post.language == 'ru' else '🇰🇿 KZ' }}</span>
+          <span class="tag tag-platform">{{ post.platform }}</span>
+          <span class="tag tag-source">{{ post.trend_source }}</span>
+        </div>
+        <div>
+          <span class="status-dot" style="background: {{ status_badge(post.status) }};"></span>
+          <span class="status-label" style="color: {{ status_badge(post.status) }};">
+            {{ post.status.replace('_', ' ') }}
+          </span>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="trend-label">Тренд</div>
+        <div class="trend-title">{{ post.trend_title }}</div>
+        <div class="post-text">{{ post.text }}</div>
+        <div class="hashtags">
+          {% for tag in post.hashtags[:5] %}
+          <span class="hashtag">{{ tag }}</span>
+          {% endfor %}
+        </div>
+        <div class="created-at">{{ post.created_at[:16].replace('T', ' ') }} UTC</div>
+      </div>
+      <div class="card-footer">
+        <a href="/post/{{ post.id }}" class="btn btn-view">Открыть</a>
+        {% if post.status == 'pending_review' %}
+        <form method="POST" action="/post/{{ post.id }}/approve" style="flex:1">
+          <input type="hidden" name="edited_text" value="">
+          <button type="submit" class="btn btn-approve" style="width:100%">✓ Одобрить</button>
+        </form>
+        <form method="POST" action="/post/{{ post.id }}/reject" style="flex:1">
+          <button type="submit" class="btn btn-reject" style="width:100%">✕ Отклонить</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty-state" style="grid-column: 1/-1">
+      <h3>Нет постов</h3>
+      <p>Запустите агент трекинга трендов для генерации контента</p>
+    </div>
+  {% endif %}
+</div>
+
+<script>
+  async function loadStats() {
+    const r = await fetch('/api/stats');
+    const d = await r.json();
+    document.getElementById('st-pending').textContent = d.pending_review;
+    document.getElementById('st-approved').textContent = d.approved;
+    document.getElementById('st-published').textContent = d.published;
+    document.getElementById('st-queue').textContent = d.publish_queue;
+  }
+  loadStats();
+  setInterval(loadStats, 30000);
+</script>
+</body>
+</html>

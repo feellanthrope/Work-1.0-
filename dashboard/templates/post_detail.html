@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Пост — Invictus SMM</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f0f0f; color: #e0e0e0; }
+
+    .header {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      padding: 16px 32px;
+      display: flex; align-items: center; gap: 16px;
+      border-bottom: 1px solid #1e3a5f;
+    }
+    .back-btn {
+      padding: 8px 16px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 8px; color: #fff; text-decoration: none; font-size: 14px;
+    }
+    .back-btn:hover { background: rgba(255,255,255,0.2); }
+    .header h1 { font-size: 18px; color: #fff; }
+
+    .content { max-width: 900px; margin: 32px auto; padding: 0 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+
+    .card {
+      background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 12px; padding: 24px;
+    }
+    .card h2 { font-size: 14px; color: #7f8ea3; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 16px; }
+
+    .meta-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 14px; }
+    .meta-key { color: #666; }
+    .meta-val { color: #e0e0e0; font-weight: 500; }
+
+    .tag { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+    .tag-product { background: #1e3a5f; color: #60a5fa; }
+    .tag-lang { background: #1a3a2a; color: #34d399; }
+    .tag-platform { background: #2d1f3d; color: #a78bfa; }
+    .tag-pending { background: #3d2a10; color: #fbbf24; }
+    .tag-approved { background: #0d2e1e; color: #10b981; }
+    .tag-rejected { background: #2e0d0d; color: #ef4444; }
+    .tag-published { background: #1a1035; color: #6366f1; }
+
+    .post-preview {
+      background: #111; border: 1px solid #222; border-radius: 10px; padding: 18px;
+      font-size: 15px; line-height: 1.7; color: #d0d0d0; white-space: pre-wrap;
+      word-break: break-word; min-height: 120px;
+    }
+    .hashtags-list { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .hashtag { color: #60a5fa; font-size: 13px; }
+
+    textarea {
+      width: 100%; background: #111; border: 1px solid #333; border-radius: 8px;
+      color: #e0e0e0; padding: 12px; font-size: 14px; line-height: 1.6;
+      resize: vertical; min-height: 160px; font-family: inherit;
+    }
+    textarea:focus { outline: none; border-color: #e94560; }
+
+    input[type="text"] {
+      width: 100%; background: #111; border: 1px solid #333; border-radius: 8px;
+      color: #e0e0e0; padding: 10px 12px; font-size: 14px; font-family: inherit;
+    }
+    input[type="text"]:focus { outline: none; border-color: #e94560; }
+
+    label { display: block; font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+
+    .form-group { margin-bottom: 16px; }
+
+    .btn-row { display: flex; gap: 10px; margin-top: 16px; }
+    .btn {
+      padding: 11px 20px; border: none; border-radius: 8px;
+      font-size: 14px; font-weight: 600; cursor: pointer; transition: opacity 0.2s;
+    }
+    .btn:hover { opacity: 0.85; }
+    .btn-save { background: #2a2a2a; color: #e0e0e0; flex: 1; }
+    .btn-approve { background: #10b981; color: #fff; flex: 1; }
+    .btn-reject { background: #ef4444; color: #fff; flex: 1; }
+    .btn-regen { background: #6366f1; color: #fff; flex: 1; }
+
+    .char-count { font-size: 12px; color: #555; text-align: right; margin-top: 4px; }
+
+    .note-box {
+      background: #1a1510; border: 1px solid #333; border-radius: 8px; padding: 12px;
+      font-size: 13px; color: #aaa; font-style: italic;
+    }
+
+    @media (max-width: 700px) {
+      .content { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <a href="/" class="back-btn">← Назад</a>
+  <h1>Редактирование поста</h1>
+</div>
+
+<div class="content">
+
+  <!-- LEFT: Preview & Meta -->
+  <div>
+    <div class="card" style="margin-bottom:20px">
+      <h2>Метаданные</h2>
+      <div class="meta-row">
+        <span class="meta-key">ID</span>
+        <span class="meta-val" style="font-size:12px;color:#555">{{ post.id }}</span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-key">Тренд</span>
+        <span class="meta-val" style="color:#e94560">{{ post.trend_title }}</span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-key">Источник тренда</span>
+        <span class="meta-val">{{ post.trend_source }}</span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-key">Продукт</span>
+        <span class="tag tag-product">{{ post.product.replace('_', ' ') }}</span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-key">Язык</span>
+        <span class="tag tag-lang">{{ '🇷🇺 Русский' if post.language == 'ru' else '🇰🇿 Казахский' }}</span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-key">Платформа</span>
+        <span class="tag tag-platform">{{ post.platform }}</span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-key">Статус</span>
+        <span class="tag tag-{{ post.status.replace('_review','') }}">
+          {{ post.status.replace('_', ' ') }}
+        </span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-key">Создан</span>
+        <span class="meta-val" style="font-size:12px">{{ post.created_at[:16].replace('T', ' ') }}</span>
+      </div>
+      {% if post.reviewer_note %}
+      <div style="margin-top:12px">
+        <label>Комментарий модератора</label>
+        <div class="note-box">{{ post.reviewer_note }}</div>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h2>Предпросмотр</h2>
+      <div class="post-preview" id="preview">{{ post.text }}</div>
+      <div class="hashtags-list">
+        {% for tag in post.hashtags %}
+        <span class="hashtag">{{ tag }}</span>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Edit & Actions -->
+  <div>
+    <!-- Edit form -->
+    <div class="card" style="margin-bottom:20px">
+      <h2>Редактировать</h2>
+      <form method="POST" action="/post/{{ post.id }}/edit">
+        <div class="form-group">
+          <label>Текст поста</label>
+          <textarea name="text" id="editText" oninput="updateCount(this)">{{ post.text }}</textarea>
+          <div class="char-count" id="charCount">{{ post.text|length }} символов</div>
+        </div>
+        <div class="form-group">
+          <label>Хэштеги (через запятую)</label>
+          <input type="text" name="hashtags" value="{{ post.hashtags|join(', ') }}">
+        </div>
+        <button type="submit" class="btn btn-save">💾 Сохранить изменения</button>
+      </form>
+    </div>
+
+    <!-- Approve / Reject -->
+    {% if post.status == 'pending_review' %}
+    <div class="card" style="margin-bottom:20px">
+      <h2>Решение модератора</h2>
+      <form method="POST" action="/post/{{ post.id }}/approve">
+        <div class="form-group">
+          <label>Финальный текст (необязательно — отредактируйте выше)</label>
+          <textarea name="edited_text" id="approveText" placeholder="Оставьте пустым чтобы использовать текст выше..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Комментарий</label>
+          <input type="text" name="reviewer_note" placeholder="Опционально...">
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn btn-approve">✓ Одобрить и поставить в очередь</button>
+        </div>
+      </form>
+      <form method="POST" action="/post/{{ post.id }}/reject" style="margin-top:10px">
+        <div class="form-group">
+          <label>Причина отклонения</label>
+          <input type="text" name="reviewer_note" placeholder="Почему не подходит?">
+        </div>
+        <button type="submit" class="btn btn-reject" style="width:100%">✕ Отклонить</button>
+      </form>
+    </div>
+    {% endif %}
+
+    <!-- Regenerate -->
+    <div class="card">
+      <h2>Перегенерировать с AI</h2>
+      <div class="form-group">
+        <label>Дополнительный контекст</label>
+        <textarea id="regenContext" placeholder="Добавьте контекст для Claude..." style="min-height:80px"></textarea>
+      </div>
+      <button class="btn btn-regen" style="width:100%" onclick="regenerate()">
+        ⚡ Перегенерировать через Claude
+      </button>
+      <div id="regenStatus" style="margin-top:10px;font-size:13px;color:#aaa"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function updateCount(el) {
+    document.getElementById('charCount').textContent = el.value.length + ' символов';
+    document.getElementById('preview').textContent = el.value;
+  }
+
+  async function regenerate() {
+    const ctx = document.getElementById('regenContext').value;
+    const status = document.getElementById('regenStatus');
+    status.textContent = '⏳ Генерирую через Claude...';
+    try {
+      const r = await fetch('/post/{{ post.id }}/regenerate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ extra_context: ctx }),
+      });
+      const d = await r.json();
+      document.getElementById('editText').value = d.new_text;
+      document.getElementById('preview').textContent = d.new_text;
+      updateCount(document.getElementById('editText'));
+      status.textContent = '✅ Новый вариант готов! Сохраните изменения.';
+      status.style.color = '#10b981';
+    } catch(e) {
+      status.textContent = '❌ Ошибка: ' + e.message;
+      status.style.color = '#ef4444';
+    }
+  }
+</script>
+</body>
+</html>
